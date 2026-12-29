@@ -1,0 +1,143 @@
+{
+  "shop": {
+    "name": "آرایشگاه آرتا",
+    "latinName": "ARTA BARBERSHOP",
+    "tagline": "تیپت رو حرفه‌ای بساز.",
+    "phone": "02122334455",
+    "phoneDisplay": "۰۲۱-۲۲۳۳۴۴۵۵",
+    "mobile": "09121234567",
+    "mobileDisplay": "۰۹۱۲ ۱۲۳ ۴۵۶۷",
+    "address": "تهران، سعادت‌آباد، بلوار دریا، خیابان مطهری، پلاک ۱۲۴، طبقهٔ همکف",
+    "addressShort": "سعادت‌آباد، بلوار دریا، خیابان مطهری، پلاک ۱۲۴",
+    "coordinates": {
+      "lat": 35.7865,
+      "lng": 51.3765
+    },
+    "mapUrl": "https://www.google.com/maps/dir/?api=1&destination=35.7865,51.3765",
+    "instagram": "https://instagram.com/arta.barbershop",
+    "instagramHandle": "arta.barbershop",
+    "whatsapp": "https://wa.me/989121234567",
+    "telegram": "https://t.me/arta_barbershop",
+    "bale": "https://ble.ir/arta_barbershop",
+    "established": 1392
+  },
+  "booking": {
+    "slotStepMinutes": 30,
+    "windowDays": 14,
+    "minLeadMinutes": 60,
+    "cancelDeadlineMinutes": 120,
+    "autoConfirm": true
+  },
+  "hours": [
+    { "day": 6, "label": "شنبه", "open": "10:00", "close": "21:00" },
+    { "day": 0, "label": "یکشنبه", "open": "10:00", "close": "21:00" },
+    { "day": 1, "label": "دوشنبه", "open": "10:00", "close": "21:00" },
+    { "day": 2, "label": "سه‌شنبه", "open": "10:00", "close": "21:00" },
+    { "day": 3, "label": "چهارشنبه", "open": "10:00", "close": "21:00" },
+    { "day": 4, "label": "پنجشنبه", "open": "10:00", "close": "22:00" },
+    { "day": 5, "label": "جمعه", "open": "12:00", "close": "20:00" }
+  ],
+  "services": [
+    {
+      "id": "haircut",
+      "title": "کوتاهی مو",
+      "subtitle": "اسکن و مشاورهٔ تخصصی",
+      "description": "کوتاهی دقیق بر اساس فرم صورت، جنس مو و استایلی که دوست داری؛ همراه با شست‌وشو و استایل نهایی.",
+      "includes": ["مشاورهٔ فرم صورت", "شست‌وشو و ماساژ سر", "استایل نهایی"],
+      "price": 180000,
+      "duration": 45,
+      "icon": "scissors",
+      "popular": true
+    },
+    {
+      "id": "beard",
+      "title": "اصلاح و طراحی ریش",
+      "subtitle": "خط‌اندازی با تیغ",
+      "description": "اصلاح کامل ریش با حولهٔ گرم، خط‌اندازی دقیق گونه و گردن و روغن مراقبتی برای پوست.",
+      "includes": ["حولهٔ گرم", "خط‌اندازی با تیغ", "روغن مراقبتی"],
+      "price": 110000,
+      "duration": 30,
+      "icon": "sparkles",
+      "popular": false
+    },
+    {
+      "id": "combo",
+      "title": "پکیج کامل مو و ریش",
+      "subtitle": "محبوب‌ترین انتخاب مشتری‌ها",
+      "description": "کوتاهی مو، اصلاح و طراحی ریش و یک ماسک صورت هدیه؛ همه در یک نوبت و با صرفه‌جویی در وقت و هزینه.",
+      "includes": ["کوتاهی مو", "اصلاح و طراحی ریش", "ماسک صورت هدیه"],
+      "price": 260000,
+      "duration": 75,
+      "icon": "crown",
+      "popular": true
+    },
+    {
+      "id": "kids",
+      "title": "کوتاهی کودک",
+      "subtitle": "با حوصله و بدون استرس",
+      "description": "کوتاهی موی کودک با ابزار بی‌صدا و برخورد صبورانه؛ تجربه‌ای راحت برای بچه‌ها و والدین.",
+      "includes": ["ابزار مخصوص کودک", "کوتاهی مرحله‌به‌مرحله", "جایزهٔ کوچک"],
+      "price": 120000,
+      "duration": 30,
+      "icon": "smile",
+      "popular": false
+    },
+    {
+      "id": "color",
+      "title": "رنگ و مش",
+      "subtitle": "رنگ تخصصی مردانه",
+      "description": "رنگ، دکلره یا مش با متریال حرفه‌ای و مشاورهٔ رنگ قبل از شروع کار؛ پوشش کامل موهای سفید یا استایل مدرن.",
+      "includes": ["مشاورهٔ رنگ", "تست حساسیت", "رنگ و مش با متریال حرفه‌ای"],
+      "price": 450000,
+      "duration": 90,
+      "icon": "palette",
+      "popular": false
+    },
+    {
+      "id": "facial",
+      "title": "پاکسازی و مراقبت پوست",
+      "subtitle": "شروعی تازه برای صورتت",
+      "description": "پاکسازی عمیق منافذ، ماسک زغال و آبرسان مناسب پوست آقایان؛ صورتت را شاداب و تمیز تحویل بگیر.",
+      "includes": ["پاکسازی عمیق", "ماسک زغال", "آبرسان و ضدآفتاب"],
+      "price": 220000,
+      "duration": 45,
+      "icon": "droplets",
+      "popular": false
+    }
+  ],
+  "barbers": [
+    {
+      "id": "arman",
+      "name": "آرمان راد",
+      "role": "بنیان‌گذار و مستر باربر",
+      "experienceYears": 12,
+      "bio": "از سال ۱۳۹۲ دارم مو می‌برم؛ عاشق کوتاهی‌های کلاسیک و فیدهایی هستم که با فرم صورت مشتری هم‌خوانی داشته باشه.",
+      "avatar": "/images/barber-1.jpg",
+      "specialties": ["فید", "کوتاهی کلاسیک", "استایل با سشوار"],
+      "workDays": [6, 0, 1, 2, 3],
+      "instagram": "https://instagram.com/arta.barbershop"
+    },
+    {
+      "id": "sina",
+      "name": "سینا مرادی",
+      "role": "استایلیست و متخصص فید",
+      "experienceYears": 8,
+      "bio": "فید پوستی و کراپ مدرن تخصص منه. دنبال تیپی هستی که توی خیابون به چشم بیاد؟ من و قیچی‌هام آماده‌ایم.",
+      "avatar": "/images/barber-2.jpg",
+      "specialties": ["فید پوستی", "کراپ مدرن", "طراحی خط ریش"],
+      "workDays": [6, 0, 1, 2, 4, 5],
+      "instagram": "https://instagram.com/arta.barbershop"
+    },
+    {
+      "id": "reza",
+      "name": "رضا کیانی",
+      "role": "متخصص رنگ و مراقبت پوست",
+      "experienceYears": 6,
+      "bio": "رنگ و مش و مراقبت از پوست صورت، تخصص منه. با مشاورهٔ دقیق، رنگی می‌سازیم که به پوست و استایلت بیاد.",
+      "avatar": "/images/barber-3.jpg",
+      "specialties": ["رنگ و مش", "پاکسازی پوست", "اصلاح سنتی"],
+      "workDays": [6, 0, 1, 2, 3, 4],
+      "instagram": "https://instagram.com/arta.barbershop"
+    }
+  ]
+}

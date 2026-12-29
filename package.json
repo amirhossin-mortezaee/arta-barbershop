@@ -1,0 +1,42 @@
+{
+  "name": "arta-barbershop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "وب‌سایت و مینی‌اپ رزرو نوبت آرایشگاه آرتا (وب + بله + تلگرام)",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "dev:server": "node --watch server/index.mjs",
+    "dev:all": "concurrently -k -n api,web -c yellow,cyan \"npm:dev:server\" \"npm:dev\"",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "start": "node server/index.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "setup:bots": "node scripts/setup-bots.mjs",
+    "test:api": "node scripts/smoke-test.mjs",
+    "images": "node scripts/generate-images.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/vazirmatn": "^6.0.1",
+    "@fontsource/bebas-neue": "^6.0.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.3.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <script async id="bale-sdk" src="https://tapi.bale.ai/miniapp.js" onload="this.dataset.loaded='1'" onerror="this.dataset.failed='1'"></script>
+    <script async id="telegram-sdk" src="https://telegram.org/js/telegram-web-app.js" onload="this.dataset.loaded='1'" onerror="this.dataset.failed='1'"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>آرایشگاه آرتا | رزرو آنلاین نوبت، نمونه‌کار و آدرس</title>
+    <meta
+      name="description"
+      content="آرایشگاه مردانهٔ آرتا در سعادت‌آباد تهران؛ رزرو آنلاین نوبت کوتاهی مو، اصلاح و طراحی ریش، رنگ و مش و پکیج کامل. نمونه‌کارها، معرفی تیم، آدرس و ساعات کاری."
+    />
+    <meta name="keywords" content="آرایشگاه مردانه, رزرو نوبت آنلاین, آرایشگاه سعادت آباد, کوتاهی مو, اصلاح ریش, فید, رنگ و مش, آرایشگاه آرتا" />
+    <meta name="theme-color" content="#0d0c0a" />
+    <meta name="color-scheme" content="dark light" />
+
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="application-name" content="آرایشگاه آرتا" />
+    <meta name="apple-mobile-web-app-title" content="آرایشگاه آرتا" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:site_name" content="آرایشگاه آرتا" />
+    <meta property="og:title" content="آرایشگاه آرتا | تیپت رو حرفه‌ای بساز" />
+    <meta
+      property="og:description"
+      content="رزرو آنلاین نوبت در آرایشگاه مردانهٔ آرتا؛ بدون معطلی، با مشاورهٔ تخصصی و استایلی که به تو میاد."
+    />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="آرایشگاه مردانهٔ آرتا در تهران" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="آرایشگاه آرتا | تیپت رو حرفه‌ای بساز" />
+    <meta
+      name="twitter:description"
+      content="رزرو آنلاین نوبت در آرایشگاه مردانهٔ آرتا؛ بدون معطلی، با مشاورهٔ تخصصی."
+    />
+    <meta name="twitter:image" content="__SITE_URL__/images/og.jpg" />
+    <link rel="canonical" href="__SITE_URL__/" />
+
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0d0c0a;
+        color: #f5f0e6;
+      }
+      #root {
+        min-height: 100vh;
+      }
+      .boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: radial-gradient(circle at 50% 38%, #1d1710 0%, #0c0b09 62%);
+        color: #f5f0e6;
+        font-family: 'Vazirmatn', Tahoma, sans-serif;
+        text-align: center;
+      }
+      .boot-splash__mark {
+        width: 74px;
+        height: 74px;
+        display: grid;
+        place-items: center;
+        border-radius: 24px;
+        border: 1px solid rgba(214, 163, 92, 0.55);
+        background: rgba(214, 163, 92, 0.08);
+        color: #d6a35c;
+        font-size: 30px;
+        animation: boot-pulse 1.5s ease-in-out infinite;
+      }
+      .boot-splash__title {
+        font-size: 1.15rem;
+        font-weight: 800;
+      }
+      .boot-splash__hint {
+        font-size: 0.8rem;
+        color: rgba(245, 240, 230, 0.55);
+      }
+      .boot-splash__bar {
+        width: 120px;
+        height: 3px;
+        margin-top: 6px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(245, 240, 230, 0.12);
+      }
+      .boot-splash__bar::after {
+        content: '';
+        display: block;
+        width: 45%;
+        height: 100%;
+        border-radius: inherit;
+        background: #d6a35c;
+        animation: boot-slide 1.15s ease-in-out infinite;
+      }
+      @keyframes boot-pulse {
+        50% {
+          transform: scale(1.05);
+          box-shadow: 0 0 0 10px rgba(214, 163, 92, 0.07);
+        }
+      }
+      @keyframes boot-slide {
+        0% {
+          transform: translateX(140%);
+        }
+        100% {
+          transform: translateX(-240%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-splash__mark,
+        .boot-splash__bar::after {
+          animation: none;
+        }
+      }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BarberShop",
+        "name": "آرایشگاه آرتا",
+        "alternateName": "Arta Barbershop",
+        "description": "آرایشگاه مردانهٔ آرتا در سعادت‌آباد تهران؛ کوتاهی مو، اصلاح و طراحی ریش، رنگ و مش، پاکسازی پوست و پکیج کامل.",
+        "url": "__SITE_URL__/",
+        "image": "__SITE_URL__/images/og.jpg",
+        "telephone": "+982122334455",
+        "priceRange": "$$",
+        "currenciesAccepted": "IRR",
+        "paymentAccepted": "Cash, Credit Card",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "بلوار دریا، خیابان مطهری، پلاک ۱۲۴، طبقهٔ همکف",
+          "addressLocality": "تهران",
+          "addressRegion": "تهران",
+          "addressCountry": "IR"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 35.7865,
+          "longitude": 51.3765
+        },
+        "areaServed": "تهران",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"],
+            "opens": "10:00",
+            "closes": "21:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Thursday",
+            "opens": "10:00",
+            "closes": "22:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Friday",
+            "opens": "12:00",
+            "closes": "20:00"
+          }
+        ],
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.9",
+          "reviewCount": "240",
+          "bestRating": "5"
+        },
+        "sameAs": ["https://instagram.com/arta.barbershop", "https://t.me/arta_barbershop", "https://ble.ir/arta_barbershop"]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-splash" role="status" aria-live="polite">
+        <div class="boot-splash__mark" aria-hidden="true">✂</div>
+        <div class="boot-splash__title">آرایشگاه آرتا</div>
+        <div class="boot-splash__hint">در حال آماده‌سازی استایل تو…</div>
+        <div class="boot-splash__bar" aria-hidden="true"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

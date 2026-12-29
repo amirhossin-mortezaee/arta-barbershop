@@ -1,0 +1,49 @@
+{
+  "name": "آرایشگاه آرتا | رزرو نوبت آنلاین",
+  "short_name": "آرایشگاه آرتا",
+  "description": "رزرو آنلاین نوبت در آرایشگاه مردانهٔ آرتا؛ کوتاهی مو، اصلاح و طراحی ریش، رنگ و مش و مراقبت پوست. نمونه‌کارها، تیم و آدرس.",
+  "lang": "fa",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c0b09",
+  "theme_color": "#0c0b09",
+  "categories": ["lifestyle", "health", "beauty"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "خدمات و رزرو نوبت",
+      "short_name": "رزرو نوبت",
+      "url": "./#services",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "نمونه‌کارها",
+      "short_name": "نمونه‌کارها",
+      "url": "./#gallery",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
