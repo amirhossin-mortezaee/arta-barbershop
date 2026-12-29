@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ChevronDown, Phone, PhoneCall, Smartphone } from 'lucide-react';
-import { faqs, shop } from '../data/shop';
+import { useContent } from '../lib/content';
 import { toPersianDigits } from '../lib/format';
 
 function revealDelay(ms: number): CSSProperties {
@@ -9,6 +9,7 @@ function revealDelay(ms: number): CSSProperties {
 }
 
 export default function Faq() {
+  const { faqs, shop, texts } = useContent();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -16,14 +17,11 @@ export default function Faq() {
       <div className="faq__bg" aria-hidden="true" />
       <div className="container faq__inner">
         <div className="faq__aside reveal">
-          <p className="eyebrow">سؤال‌های پرتکرار</p>
+          <p className="eyebrow">{texts.faqEyebrow}</p>
           <h2 id="faq-title" className="section-title">
-            هر چی می‌خوای بدونی، قبل از رزرو
+            {texts.faqTitle}
           </h2>
-          <p className="section-lead">
-            جواب بیشتر سؤال‌ها اینجاست؛ از نحوهٔ رزرو و لغو نوبت تا ساعت کاری و پرداخت. اگه جوابت
-            رو پیدا نکردی، یه تماس کوتاه کافیه.
-          </p>
+          <p className="section-lead">{texts.faqLead}</p>
 
           <div className="faq__contact">
             <span className="faq__contact-icon" aria-hidden="true">

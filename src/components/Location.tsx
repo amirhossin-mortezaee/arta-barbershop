@@ -11,7 +11,7 @@ import {
   Smartphone,
   TrainFront,
 } from 'lucide-react';
-import { openingHours, shop } from '../data/shop';
+import { useContent } from '../lib/content';
 import { formatTime, getDayOfWeek, getTehranNow, toPersianDigits } from '../lib/format';
 import { haptic, openExternal } from '../lib/platform';
 
@@ -61,6 +61,7 @@ function WhatsAppIcon({ size = 19 }: { size?: number }) {
 }
 
 export default function Location() {
+  const { hours: openingHours, shop, texts } = useContent();
   const todayDow = useMemo(() => getDayOfWeek(getTehranNow().date), []);
   const todayHours = openingHours.find((item) => item.day === todayDow);
 
@@ -81,14 +82,11 @@ export default function Location() {
       <div className="container location__inner">
         <div className="location__info">
           <div className="reveal">
-            <p className="eyebrow">کجاییم؟</p>
+            <p className="eyebrow">{texts.locationEyebrow}</p>
             <h2 id="location-title" className="section-title">
-              سر بزن یا نوبتت رو رزرو کن
+              {texts.locationTitle}
             </h2>
-            <p className="section-lead">
-              توی قلب سعادت‌آباد، جایی که راحت پیداش می‌کنی. آدرس رو یه بار ذخیره کن و سر وقت بیا؛
-              بقیه‌ش با ما.
-            </p>
+            <p className="section-lead">{texts.locationLead}</p>
           </div>
 
           <div className="location__block reveal" style={revealDelay(100)}>

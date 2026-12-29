@@ -1,12 +1,10 @@
 import type { CSSProperties, SyntheticEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowLeft, CalendarCheck, MessageCircle, ShieldCheck } from 'lucide-react';
-import { shop, whyUs } from '../data/shop';
-import type { WhyUsItem } from '../data/shop';
-import { asset } from '../lib/asset';
+import { resolveImage, useContent, type WhyItem } from '../lib/content';
 import { toPersianDigits } from '../lib/format';
 
-const WHY_ICONS: Record<WhyUsItem['icon'], LucideIcon> = {
+const WHY_ICONS: Record<WhyItem['icon'], LucideIcon> = {
   calendar: CalendarCheck,
   message: MessageCircle,
   shield: ShieldCheck,
@@ -21,22 +19,25 @@ function fadeBrokenImage(event: SyntheticEvent<HTMLImageElement>): void {
 }
 
 export default function About() {
+  const { shop, whyUs, texts, images } = useContent();
+  const titleLines = texts.aboutTitle.split('\n');
   return (
     <section id="about" className="section about" aria-labelledby="about-title">
       <div className="about__bg" aria-hidden="true" />
       <div className="container about__inner">
         <div className="about__content">
           <div className="reveal">
-            <p className="eyebrow">چرا آرتا؟</p>
+            <p className="eyebrow">{texts.aboutEyebrow}</p>
             <h2 id="about-title" className="section-title">
-              فقط یه کوتاهی مو نیست؛
-              <br />
-              یه تجربه‌ست.
+              {titleLines.map((line, index) => (
+                <span key={index}>
+                  {index > 0 && <br />}
+                  {line}
+                </span>
+              ))}
             </h2>
-            <p className="section-lead">
-              از سال {toPersianDigits(shop.established)} توی سعادت‌آباد کنار هم‌محلی‌هامون بودیم و
-              یاد گرفتیم چیزی که مشتری دنبالشه، فقط کوتاهی مو نیست؛ حس خوبِ بیرون اومدن از صندلیه.
-            </p>
+            <p className="section-lead">{texts.aboutLead}</p>
+            <p className="section-lead">{texts.aboutBody}</p>
           </div>
 
           <ul className="about__list reveal" style={revealDelay(160)} aria-label="دلایل انتخاب آرایشگاه آرتا">
@@ -65,8 +66,8 @@ export default function About() {
                 آ
               </span>
               <div className="about__signature-text">
-                <strong className="about__signature-name">آرمان راد</strong>
-                <span className="about__signature-role">بنیان‌گذار آرتا</span>
+                <strong className="about__signature-name">{texts.aboutSignatureName}</strong>
+                <span className="about__signature-role">{texts.aboutSignatureRole}</span>
               </div>
             </div>
             <a href="#team" className="about__link">
@@ -83,7 +84,7 @@ export default function About() {
           <figure className="about__frame">
             <img
               className="about__img"
-              src={asset('/images/shop.jpg')}
+              src={resolveImage(images.about)}
               alt="نمایی از فضای داخلی آرایشگاه آرتا با صندلی‌های کلاسیک و نورپردازی گرم"
               width={880}
               height={1040}
@@ -95,8 +96,8 @@ export default function About() {
           </figure>
 
           <div className="about__badge">
-            <span className="about__badge-value">۱۲+</span>
-            <span className="about__badge-label">سال تجربه</span>
+            <span className="about__badge-value">{texts.aboutBadgeValue}</span>
+            <span className="about__badge-label">{texts.aboutBadgeLabel}</span>
             <span className="about__badge-sub">از سال {toPersianDigits(shop.established)} تا امروز</span>
           </div>
 

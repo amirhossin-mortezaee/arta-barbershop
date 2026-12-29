@@ -31,7 +31,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { barbers, bookingRules, getBarber, getService, services, shop } from '../data/shop';
+import { contentBarber, contentService, getContent, resolveImage, useContent } from '../lib/content';
 import {
   addMinutesToTime,
   formatDateLong,
@@ -209,7 +209,7 @@ function foldIcsLine(line: string): string {
   return parts.map((part, index) => (index === 0 ? part : ` ${part}`)).join('\r\n');
 }
 
-function buildIcs(booking: Booking): string {
+function buildIcs(booking: Booking, shopName: string, shopAddress: string): string {
   const start = tehranDateTimeToEpochMs(booking.date, booking.time);
   const end = tehranDateTimeToEpochMs(booking.date, booking.endTime);
   const lines = [
@@ -223,12 +223,12 @@ function buildIcs(booking: Booking): string {
     `DTSTAMP:${toIcsUtc(Date.now())}`,
     `DTSTART:${toIcsUtc(start)}`,
     `DTEND:${toIcsUtc(end)}`,
-    `SUMMARY:${escapeIcsText(`آرایشگاه آرتا — ${booking.serviceTitle}`)}`,
-    `LOCATION:${escapeIcsText(shop.address)}`,
+    `SUMMARY:${escapeIcsText(`${shopName} — ${booking.serviceTitle}`)}`,
+    `LOCATION:${escapeIcsText(shopAddress)}`,
     `DESCRIPTION:${escapeIcsText(`کد پیگیری: ${booking.code} — آرایشگر: ${booking.barberName}`)}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
-    `DESCRIPTION:${escapeIcsText(`یادآوری نوبت آرایشگاه آرتا — ${booking.serviceTitle}`)}`,
+    `DESCRIPTION:${escapeIcsText(`یادآوری نوبت ${shopName} — ${booking.serviceTitle}`)}`,
     'TRIGGER:-PT1H',
     'END:VALARM',
     'END:VEVENT',
@@ -237,8 +237,8 @@ function buildIcs(booking: Booking): string {
   return `${lines.map(foldIcsLine).join('\r\n')}\r\n`;
 }
 
-function downloadIcs(booking: Booking): void {
-  const blob = new Blob([buildIcs(booking)], { type: 'text/calendar;charset=utf-8' });
+function downloadIcs(booking: Booking, shopName: string, shopAddress: string): void {
+  const blob = new Blob([buildIcs(booking, shopName, shopAddress)], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   try {
     const link = document.createElement('a');
@@ -258,9 +258,10 @@ const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export default function BookingModal({ open, preset, onClose, onBooked, toast }: BookingModalProps) {
+  const { shop, services, barbers, booking: bookingCfg } = useContent();
   const platform = useMemo(() => getPlatform(), []);
   const [step, setStep] = useState<BookingStep>('service');
-  const [days, setDays] = useState<UpcomingDay[]>(() => getUpcomingDays(bookingRules.windowDays));
+  const [days, setDays] = useState<UpcomingDay[]>(() => getUpcomingDays(getContent().booking.windowDays));
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [barberId, setBarberId] = useState<string | null>(null);
   const [date, setDate] = useState<string>(() => getTehranNow().date);
@@ -292,8 +293,8 @@ export default function BookingModal({ open, preset, onClose, onBooked, toast }:
   const copiedTimerRef = useRef<number | null>(null);
   const submittingRef = useRef(false);
 
-  const service = getService(serviceId ?? undefined);
-  const barber = getBarber(barberId ?? undefined);
+  const service = contentService(serviceId ?? undefined);
+  const barber = contentBarber(barberId ?? undefined);
   const todayTehran = getTehranNow().date;
 
   /* ---------- Reset the wizard whenever the modal opens or a new preset arrives ---------- */
@@ -303,9 +304,9 @@ export default function BookingModal({ open, preset, onClose, onBooked, toast }:
     if (initTokenRef.current === token) return;
     initTokenRef.current = token;
 
-    const presetService = getService(preset?.serviceId);
-    const presetBarber = getBarber(preset?.barberId);
-    const upcoming = getUpcomingDays(bookingRules.windowDays);
+    const presetService = contentService(preset?.serviceId);
+    const presetBarber = contentBarber(preset?.barberId);
+    const upcoming = getUpcomingDays(bookingCfg.windowDays);
 
     let initialStep: BookingStep = 'service';
     if (presetService && presetBarber) initialStep = 'time';
@@ -333,7 +334,8 @@ export default function BookingModal({ open, preset, onClose, onBooked, toast }:
     setCalendarAdded(false);
     setStep(initialStep);
     setRetryTick((value) => value + 1);
-  }, [open, preset, platform.user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, preset, platform.user, bookingCfg.windowDays]);
 
   /* Reset the init token on close so reopening with the same preset starts fresh. */
   useEffect(() => {
@@ -662,7 +664,7 @@ export default function BookingModal({ open, preset, onClose, onBooked, toast }:
   const handleAddToCalendar = () => {
     if (!booking) return;
     try {
-      downloadIcs(booking);
+      downloadIcs(booking, shop.name, shop.address);
       setCalendarAdded(true);
       haptic('light');
       toast('فایل تقویم ساخته شد؛ می‌تونی توی تقویمت بازش کنی.', 'success');
@@ -934,7 +936,7 @@ export default function BookingModal({ open, preset, onClose, onBooked, toast }:
                       <span className="booking-barber__avatar" aria-hidden="true">
                         <span className="booking-barber__initials">{item.name.slice(0, 1)}</span>
                         <img
-                          src={item.avatar}
+                          src={resolveImage(item.avatar)}
                           alt=""
                           loading="lazy"
                           decoding="async"
@@ -996,7 +998,7 @@ export default function BookingModal({ open, preset, onClose, onBooked, toast }:
                 </div>
                 <p className="booking-lead-note">
                   <Info size={15} aria-hidden="true" />
-                  حداقل {formatDuration(bookingRules.minLeadMinutes)} قبل از نوبت قابل رزرو است.
+                  حداقل {formatDuration(bookingCfg.minLeadMinutes)} قبل از نوبت قابل رزرو است.
                 </p>
               </section>
 
@@ -1348,7 +1350,7 @@ export default function BookingModal({ open, preset, onClose, onBooked, toast }:
                 <div className="booking-summary__head">
                   <span className="booking-summary__icon" aria-hidden="true">
                     {(() => {
-                      const Icon = serviceIcon(getService(booking.serviceId)?.icon);
+                      const Icon = serviceIcon(contentService(booking.serviceId)?.icon);
                       return <Icon size={20} />;
                     })()}
                   </span>

@@ -25,7 +25,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { bookingRules, getService, shop } from '../data/shop';
+import { contentService, useContent } from '../lib/content';
 import {
   formatDateLong,
   formatDuration,
@@ -125,6 +125,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 export default function MyBookingsModal({ open, version, onClose, onBook, toast }: MyBookingsModalProps) {
+  const { shop, booking: bookingRules } = useContent();
   const [codes, setCodes] = useState<string[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(false);
@@ -338,7 +339,7 @@ export default function MyBookingsModal({ open, version, onClose, onBook, toast 
   const foundNothing = !loading && !error && hasStoredCodes && bookings.length === 0;
 
   const renderCard = (booking: Booking, isUpcoming: boolean) => {
-    const service = getService(booking.serviceId);
+    const service = contentService(booking.serviceId);
     const ServiceIcon = (service?.icon && SERVICE_ICONS[service.icon]) || Ticket;
     const status = STATUS_META[booking.status];
     const StatusIcon = status.icon;

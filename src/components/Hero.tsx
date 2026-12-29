@@ -1,8 +1,6 @@
 import type { CSSProperties, SyntheticEvent } from 'react';
 import { ArrowLeft, CalendarCheck, Check, Images, Star } from 'lucide-react';
-import { barbers, shop, stats, trustPoints } from '../data/shop';
-import { asset } from '../lib/asset';
-import { toPersianDigits } from '../lib/format';
+import { resolveImage, useContent } from '../lib/content';
 
 function revealDelay(ms: number): CSSProperties {
   return { '--reveal-delay': `${ms}ms` } as CSSProperties;
@@ -16,9 +14,8 @@ export interface HeroProps {
   onBook: () => void;
 }
 
-const REVIEWS_COUNT = `${toPersianDigits(240)}+`;
-
 export default function Hero({ onBook }: HeroProps) {
+  const { shop, barbers, stats, trustPoints, texts, images } = useContent();
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
       <div className="hero__bg" aria-hidden="true">
@@ -34,16 +31,16 @@ export default function Hero({ onBook }: HeroProps) {
       <div className="container hero__inner">
         <div className="hero__content">
           <p className="eyebrow hero__eyebrow reveal">
-            آرایشگاه مردانهٔ آرتا
+            {texts.heroEyebrow}
             <span className="hero__eyebrow-dot" aria-hidden="true" />
-            سعادت‌آباد، تهران
+            {texts.heroLocation}
           </p>
 
           <h1 id="hero-title" className="hero__title reveal" style={revealDelay(70)}>
-            <span className="hero__title-line">تیپت رو</span>
+            <span className="hero__title-line">{texts.heroTitleTop}</span>
             <span className="hero__title-line">
               <span className="hero__highlight">
-                حرفه‌ای
+                {texts.heroTitleAccent}
                 <svg
                   className="hero__highlight-stroke"
                   viewBox="0 0 220 14"
@@ -60,13 +57,12 @@ export default function Hero({ onBook }: HeroProps) {
                   />
                 </svg>
               </span>{' '}
-              بساز.
+              {texts.heroTitleBottom}
             </span>
           </h1>
 
           <p className="hero__lead reveal" style={revealDelay(140)}>
-            رزرو آنلاین نوبت، مشاورهٔ تخصصی قبل از شروع کار و بدون معطلی سر صندلی؛ توی آرتا تیپت رو
-            دقیقاً همونی می‌کنیم که لایقشی.
+            {texts.heroLead}
           </p>
 
           <div className="hero__actions reveal" style={revealDelay(200)}>
@@ -86,7 +82,7 @@ export default function Hero({ onBook }: HeroProps) {
               {barbers.map((barber) => (
                 <span key={barber.id} className="hero__avatar">
                   <img
-                    src={barber.avatar}
+                    src={resolveImage(barber.avatar)}
                     alt=""
                     width={38}
                     height={38}
@@ -96,18 +92,18 @@ export default function Hero({ onBook }: HeroProps) {
                   />
                 </span>
               ))}
-              <span className="hero__avatar hero__avatar--more">{REVIEWS_COUNT}</span>
+              <span className="hero__avatar hero__avatar--more">{texts.heroReviewsCount}</span>
             </div>
             <div className="hero__trust-text">
-              <span className="hero__stars" role="img" aria-label="امتیاز ۴٫۹ از ۵">
+              <span className="hero__stars" role="img" aria-label={`امتیاز ${texts.heroRating}`}>
                 {[0, 1, 2, 3, 4].map((index) => (
                   <Star key={index} size={15} aria-hidden="true" />
                 ))}
               </span>
               <span className="hero__trust-line">
-                <strong>۴٫۹ از ۵</strong>
+                <strong>{texts.heroRating}</strong>
                 <span aria-hidden="true">·</span>
-                <span>{REVIEWS_COUNT} نظر ثبت‌شده</span>
+                <span>{texts.heroReviewsCount} نظر ثبت‌شده</span>
               </span>
             </div>
           </div>
@@ -128,7 +124,7 @@ export default function Hero({ onBook }: HeroProps) {
             <figure className="hero__frame">
               <img
                 className="hero__img"
-                src={asset('/images/hero.jpg')}
+                src={resolveImage(images.hero)}
                 alt="آرایشگر آرتا در حال کوتاهی موی مشتری در فضای گرم و مدرن آرایشگاه"
                 width={900}
                 height={1120}
@@ -153,7 +149,7 @@ export default function Hero({ onBook }: HeroProps) {
               <p className="hero__card-value">
                 ۴٫۹ <span>از ۵</span>
               </p>
-              <p className="hero__card-label">رضایت مشتری‌ها</p>
+              <p className="hero__card-label">{texts.heroCardLabel}</p>
             </div>
 
             <div className="hero__card hero__card--slot">
@@ -161,8 +157,8 @@ export default function Hero({ onBook }: HeroProps) {
                 <CalendarCheck size={20} />
               </span>
               <span className="hero__card-copy">
-                <strong>نوبت آنلاین ۲۴ ساعته</strong>
-                <small>بدون معطلی، سر وقت</small>
+                <strong>{texts.heroSlotTitle}</strong>
+                <small>{texts.heroSlotSub}</small>
               </span>
             </div>
           </div>

@@ -20,6 +20,7 @@ function stripTrailingSlashes(value) {
 const port = Number.parseInt(textEnv('PORT', '8787'), 10) || 8787;
 const host = textEnv('HOST', '0.0.0.0') || '0.0.0.0';
 const dataFile = path.resolve(PROJECT_ROOT, textEnv('DATA_FILE', 'server/data/bookings.json') || 'server/data/bookings.json');
+const contentFile = path.resolve(PROJECT_ROOT, textEnv('CONTENT_FILE', 'server/data/content.json') || 'server/data/content.json');
 const publicUrl = stripTrailingSlashes(textEnv('PUBLIC_URL', `http://localhost:${port}`) || `http://localhost:${port}`);
 const webAppUrl = textEnv('WEBAPP_URL') || `${publicUrl}/`;
 
@@ -27,6 +28,7 @@ export const config = Object.freeze({
   port,
   host,
   dataFile,
+  contentFile,
   adminKey: textEnv('ADMIN_KEY') || '1234',
   autoConfirm: boolEnv('AUTO_CONFIRM', rules.autoConfirm),
   publicUrl,

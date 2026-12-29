@@ -5,7 +5,7 @@ import type {
   SyntheticEvent,
 } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, Scissors, X, ZoomIn } from 'lucide-react';
-import { galleryCategories, galleryItems } from '../data/shop';
+import { GALLERY_CATEGORIES, resolveImage, useContent } from '../lib/content';
 import { toPersianDigits } from '../lib/format';
 import { hideBackButton, showBackButton } from '../lib/platform';
 
@@ -22,6 +22,8 @@ function padTwo(value: number): string {
 }
 
 export default function Gallery() {
+  const { gallery: galleryItems, texts } = useContent();
+  const galleryCategories = GALLERY_CATEGORIES;
   const [category, setCategory] = useState('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -130,14 +132,11 @@ export default function Gallery() {
       <div className="container">
         <div className="section-head gallery__head reveal">
           <div className="section-head__text">
-            <p className="eyebrow">نمونه‌کارها</p>
+            <p className="eyebrow">{texts.galleryEyebrow}</p>
             <h2 id="gallery-title" className="section-title">
-              کارهایی که از دستمون در اومده
+              {texts.galleryTitle}
             </h2>
-            <p className="section-lead">
-              چند نمونه از کوتاهی، فید، طراحی ریش و رنگ‌هایی که توی آرتا اجرا شده؛ هر کدوم رو که
-              خواستی ببین و برای همون استایل نوبت بگیر.
-            </p>
+            <p className="section-lead">{texts.galleryLead}</p>
           </div>
           <p className="gallery__hint">
             <ZoomIn size={16} aria-hidden="true" />
@@ -192,7 +191,7 @@ export default function Gallery() {
               >
                 <span className="gallery__media">
                   <img
-                    src={item.image}
+                    src={resolveImage(item.image)}
                     alt={item.alt}
                     width={800}
                     height={1000}
@@ -246,7 +245,7 @@ export default function Gallery() {
                 <img
                   key={current.id}
                   className="gallery__lb-img"
-                  src={current.image}
+                  src={resolveImage(current.image)}
                   alt={current.alt}
                   width={900}
                   height={1100}

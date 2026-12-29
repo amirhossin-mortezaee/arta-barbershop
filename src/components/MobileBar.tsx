@@ -1,5 +1,5 @@
 import { CalendarDays, CalendarPlus, Phone } from 'lucide-react';
-import { shop } from '../data/shop';
+import { useContent } from '../lib/content';
 
 export interface MobileBarProps {
   onBook: () => void;
@@ -7,6 +7,7 @@ export interface MobileBarProps {
 }
 
 export default function MobileBar({ onBook, onMyBookings }: MobileBarProps) {
+  const { shop } = useContent();
   return (
     <div className="mobile-bar" role="region" aria-label="دسترسی سریع رزرو">
       <div className="mobile-bar__inner">

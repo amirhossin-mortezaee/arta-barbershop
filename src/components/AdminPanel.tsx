@@ -22,6 +22,7 @@ import {
   LockKeyhole,
   LogIn,
   LogOut,
+  PenLine,
   RefreshCw,
   RotateCcw,
   Scissors,
@@ -56,6 +57,7 @@ import {
 } from '../lib/api';
 import { ApiError, getErrorMessage } from '../lib/apiError';
 import { haptic, hideBackButton, showBackButton } from '../lib/platform';
+import AdminContent from './AdminContent';
 import type { AdminRange, AdminStats, Booking, BookingStatus, ToastFn } from '../types';
 
 interface AdminPanelProps {
@@ -222,6 +224,8 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
   const [updatingCode, setUpdatingCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [view, setView] = useState<'bookings' | 'content'>('bookings');
+  const [contentDirty, setContentDirty] = useState(false);
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -243,6 +247,8 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
     setCopiedCode(null);
     setMode(getDataMode());
     setAdminKey(readStoredKey());
+    setView('bookings');
+    setContentDirty(false);
   }, [open]);
 
   /* ---------- Keep the data-mode chip fresh (mode resolves after the first API call) ---------- */
@@ -279,6 +285,8 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
     setLoginError(null);
     setUpdatingCode(null);
     updatingRef.current = false;
+    setView('bookings');
+    setContentDirty(false);
     haptic('warning');
     toast('نشست منقضی شد؛ دوباره وارد شو', 'info');
   }, [toast]);
@@ -324,17 +332,32 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
     void loadBookings();
   }, [open, adminKey, range, refreshTick, loadBookings]);
 
-  /* ---------- Native back button ---------- */
-  const closePanel = useCallback(() => {
+  /* ---------- Native back button & guarded close ---------- */
+  const requestClose = useCallback(() => {
     if (loggingInRef.current) return;
+    if (view === 'content' && contentDirty) {
+      const ok = window.confirm('تغییرات ذخیره‌نشده از بین می‌رود. بدون ذخیره ببندی؟');
+      if (!ok) return;
+    }
     onClose();
-  }, [onClose]);
+  }, [onClose, view, contentDirty]);
 
   useEffect(() => {
     if (!open) return;
-    showBackButton(closePanel);
-    return () => hideBackButton(closePanel);
-  }, [open, closePanel]);
+    showBackButton(requestClose);
+    return () => hideBackButton(requestClose);
+  }, [open, requestClose]);
+
+  const handleViewChange = (next: 'bookings' | 'content') => {
+    if (next === view) return;
+    if (view === 'content' && contentDirty) {
+      haptic('warning');
+      toast('اول تغییرات رو ذخیره یا لغو کن؛ بعد می‌تونی به نوبت‌ها برگردی.', 'error');
+      return;
+    }
+    haptic('selection');
+    setView(next);
+  };
 
   /* ---------- Focus management, Escape & Tab trap ---------- */
   useEffect(() => {
@@ -348,7 +371,7 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
       if (event.key === 'Escape') {
         if (loggingInRef.current) return;
         event.preventDefault();
-        onClose();
+        requestClose();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -377,7 +400,7 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
       window.cancelAnimationFrame(raf);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [open, isAuthed, onClose]);
+  }, [open, isAuthed, requestClose]);
 
   useEffect(
     () => () => {
@@ -428,6 +451,10 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
 
   const handleLogout = () => {
     if (loggingInRef.current) return;
+    if (view === 'content' && contentDirty) {
+      const ok = window.confirm('تغییرات ذخیره‌نشده از بین می‌رود. از حساب خارج بشی؟');
+      if (!ok) return;
+    }
     loadReqRef.current += 1;
     clearStoredKey();
     setAdminKey('');
@@ -440,6 +467,8 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
     setPassword('');
     setUpdatingCode(null);
     updatingRef.current = false;
+    setView('bookings');
+    setContentDirty(false);
     haptic('light');
     toast('از پنل مدیریت خارج شدی.', 'info');
   };
@@ -572,7 +601,7 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
               <h2 id="admin-title" ref={titleRef} tabIndex={-1} className="admin-topbar__title">
                 پنل مدیریت آرتا
               </h2>
-              <p className="admin-topbar__sub">مدیریت نوبت‌ها و وضعیت مراجعین</p>
+              <p className="admin-topbar__sub">مدیریت نوبت‌ها و محتوای سایت</p>
             </div>
           </div>
 
@@ -580,17 +609,19 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
             {modeChip}
             {isAuthed && (
               <>
-                <button
-                  type="button"
-                  className="admin-topbtn"
-                  onClick={handleRefresh}
-                  disabled={loading || updatingCode !== null}
-                  aria-label="به‌روزرسانی نوبت‌ها"
-                  title="به‌روزرسانی نوبت‌ها"
-                >
-                  <RefreshCw size={16} className={loading ? 'admin-spin' : undefined} aria-hidden="true" />
-                  <span className="admin-topbtn__label">به‌روزرسانی</span>
-                </button>
+                {view === 'bookings' && (
+                  <button
+                    type="button"
+                    className="admin-topbtn"
+                    onClick={handleRefresh}
+                    disabled={loading || updatingCode !== null}
+                    aria-label="به‌روزرسانی نوبت‌ها"
+                    title="به‌روزرسانی نوبت‌ها"
+                  >
+                    <RefreshCw size={16} className={loading ? 'admin-spin' : undefined} aria-hidden="true" />
+                    <span className="admin-topbtn__label">به‌روزرسانی</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   className="admin-topbtn"
@@ -606,7 +637,7 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
             <button
               type="button"
               className="admin-topbtn admin-topbtn--close"
-              onClick={closePanel}
+              onClick={requestClose}
               aria-label="بستن پنل مدیریت و بازگشت به سایت"
               title="بازگشت به سایت"
             >
@@ -705,6 +736,45 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
 
       {isAuthed && (
         <main className="admin-main">
+          <div className="admin-viewbar">
+            <div className="admin-tabs admin-tabs--views" role="tablist" aria-label="بخش‌های پنل مدیریت">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === 'bookings'}
+                className={`admin-tab${view === 'bookings' ? ' is-active' : ''}`}
+                onClick={() => handleViewChange('bookings')}
+              >
+                <ClipboardList size={16} aria-hidden="true" />
+                نوبت‌ها
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === 'content'}
+                className={`admin-tab${view === 'content' ? ' is-active' : ''}`}
+                onClick={() => handleViewChange('content')}
+              >
+                <PenLine size={16} aria-hidden="true" />
+                محتوای سایت
+              </button>
+            </div>
+            <p className="admin-viewbar__hint">
+              {view === 'bookings'
+                ? 'نوبت‌ها رو تأیید، لغو یا تکمیل کن.'
+                : 'متن‌ها، خدمات، تیم، گالری و قوانین رزرو رو ویرایش کن.'}
+            </p>
+          </div>
+
+          {view === 'content' ? (
+            <AdminContent
+              adminKey={adminKey}
+              onDirtyChange={setContentDirty}
+              onAuthFailure={handleAuthFailure}
+              toast={toast}
+            />
+          ) : (
+          <>
           <section className="admin-summary" aria-label="خلاصهٔ وضعیت">
             <div className="admin-head">
               <div className="admin-head__text">
@@ -993,11 +1063,21 @@ export default function AdminPanel({ open, onClose, toast }: AdminPanelProps) {
             </>
           ) : null}
 
+          </>
+          )}
+
           <footer className="admin-foot">
-            <p>
-              <ShieldCheck size={15} aria-hidden="true" />
-              فقط از این دستگاه خارج نشو؛ با بستن مرورگر یا زدن «خروج»، نشست مدیریت پایان پیدا می‌کنه.
-            </p>
+            {view === 'content' ? (
+              <p>
+                <ShieldCheck size={15} aria-hidden="true" />
+                تغییرات بعد از زدن «ذخیره و انتشار» بلافاصله روی سایت اعمال می‌شه. در نسخهٔ نمایشی گیت‌هاب، ذخیره فقط توی همین مرورگره.
+              </p>
+            ) : (
+              <p>
+                <ShieldCheck size={15} aria-hidden="true" />
+                فقط از این دستگاه خارج نشو؛ با بستن مرورگر یا زدن «خروج»، نشست مدیریت پایان پیدا می‌کنه.
+              </p>
+            )}
           </footer>
         </main>
       )}

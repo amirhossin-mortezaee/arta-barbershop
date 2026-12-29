@@ -1,7 +1,8 @@
 import type { MouseEvent } from 'react';
 import { Heart, LockKeyhole, MapPin, MessageCircle, Phone, Send, Smartphone } from 'lucide-react';
 import { ArtaLogo } from './Header';
-import { navLinks, services, shop } from '../data/shop';
+import { navLinks } from '../data/shop';
+import { useContent } from '../lib/content';
 import { toPersianDigits } from '../lib/format';
 import { getPlatform, openExternal } from '../lib/platform';
 
@@ -32,6 +33,7 @@ export interface FooterProps {
 }
 
 export default function Footer({ onBook, onAdmin }: FooterProps) {
+  const { shop, services, texts } = useContent();
   const isMiniApp = getPlatform().isMiniApp;
   const quickServices = services.slice(0, 4);
 
@@ -57,11 +59,7 @@ export default function Footer({ onBook, onAdmin }: FooterProps) {
             <h2 id="footer-about-title" className="sr-only">
               دربارهٔ {shop.name}
             </h2>
-            <p className="site-footer__about">
-              از سال {toPersianDigits(shop.established)} توی سعادت‌آباد تهران، تیپ مردونه رو جدی
-              می‌گیریم؛ با مشاورهٔ صادقانه، دستِ حرفه‌ای و احترام به وقتت. نوبتت رو آنلاین رزرو کن و
-              سر وقت بیا.
-            </p>
+            <p className="site-footer__about">{texts.footerAbout}</p>
             <div className="site-footer__brand-actions">
               <button type="button" className="btn btn--primary site-footer__cta" onClick={onBook}>
                 رزرو نوبت آنلاین

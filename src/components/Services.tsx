@@ -14,7 +14,7 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { services } from '../data/shop';
+import { useContent } from '../lib/content';
 import { formatDuration, formatPrice, toPersianDigits } from '../lib/format';
 
 const SERVICE_ICONS: Record<string, LucideIcon> = {
@@ -35,20 +35,18 @@ export interface ServicesProps {
 }
 
 export default function Services({ onBook }: ServicesProps) {
+  const { services, texts } = useContent();
   return (
     <section id="services" className="section section--light services" aria-labelledby="services-title">
       <div className="services__bg" aria-hidden="true" />
       <div className="container services__container">
         <div className="section-head services__head reveal">
           <div className="section-head__text">
-            <p className="eyebrow">خدمات ما</p>
+            <p className="eyebrow">{texts.servicesEyebrow}</p>
             <h2 id="services-title" className="section-title">
-              هر چی برای یه تیپ تازه لازم داری
+              {texts.servicesTitle}
             </h2>
-            <p className="section-lead">
-              از کوتاهی و فید تا اصلاح ریش، رنگ و مراقبت پوست؛ همه با مشاورهٔ قبلی، ابزار استریل و
-              متریال حرفه‌ای. خدمتت رو انتخاب کن و نوبتت رو آنلاین ثبت کن.
-            </p>
+            <p className="section-lead">{texts.servicesLead}</p>
           </div>
           <div className="services__notes">
             <span className="chip chip--brass">

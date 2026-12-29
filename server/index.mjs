@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { config } from './config.mjs';
 import { PROJECT_ROOT, getBarber, getService, rules, shop } from './catalog.mjs';
+import { getContentDocument, loadContent, resetContentDocument, saveContent } from './content.mjs';
 import { ApiError } from './errors.mjs';
 import { addMinutesToTime, getTehranNow, isValidIranMobile, normalizePhone } from './time.mjs';
 import { bookingStartEpoch, buildAvailability } from './availability.mjs';
@@ -87,7 +88,35 @@ function byDateTimeAsc(a, b) {
 /* -------------------------------------------------------------------------- */
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: 'arta-api', time: new Date().toISOString(), autoConfirm: config.autoConfirm });
+  res.json({ ok: true, service: 'arta-api', time: new Date().toISOString(), autoConfirm: effectiveAutoConfirm() });
+});
+
+/** AUTO_CONFIRM=false in .env can force manual approval; otherwise the admin setting wins. */
+function effectiveAutoConfirm() {
+  if (config.autoConfirm === false) return false;
+  return rules.autoConfirm !== false;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Site content                                  */
+/* -------------------------------------------------------------------------- */
+
+// Public: the frontend merges this document over its bundled defaults.
+app.get('/api/content', (req, res) => {
+  res.json({ ...getContentDocument(), autoConfirm: effectiveAutoConfirm() });
+});
+
+app.put('/api/content', requireAdmin, (req, res) => {
+  const content = req.body?.content;
+  try {
+    res.json({ ...saveContent(content), autoConfirm: effectiveAutoConfirm() });
+  } catch (error) {
+    throw new ApiError(error.message || 'ذخیرهٔ محتوا ناموفق بود.', 400, 'INVALID_CONTENT');
+  }
+});
+
+app.delete('/api/content', requireAdmin, (req, res) => {
+  res.json({ ...resetContentDocument(), autoConfirm: effectiveAutoConfirm() });
 });
 
 /* -------------------------------------------------------------------------- */
@@ -166,7 +195,7 @@ app.post('/api/bookings', (req, res) => {
     customerName,
     customerPhone,
     note,
-    status: config.autoConfirm ? 'confirmed' : 'pending',
+    status: effectiveAutoConfirm() ? 'confirmed' : 'pending',
     platform,
     createdAt: new Date().toISOString(),
   };
@@ -409,6 +438,14 @@ app.use((err, req, res, next) => {
 /*                                  Startup                                   */
 /* -------------------------------------------------------------------------- */
 
+// Load edited site content first: seed bookings depend on the current services.
+try {
+  loadContent();
+} catch (error) {
+  console.error('[arta-api] failed to load site content:', error);
+  process.exit(1);
+}
+
 // Load (and seed / repair) the data file eagerly so problems surface at boot, not on the first request.
 try {
   getDb();
@@ -423,7 +460,8 @@ const server = app.listen(config.port, config.host, () => {
     .join(' ');
   console.log(`[arta-api] listening on http://${config.host}:${config.port}`);
   console.log(`[arta-api] data file: ${config.dataFile}`);
-  console.log(`[arta-api] autoConfirm=${config.autoConfirm} seedDemo=${config.seedDemo} webApp=${config.webAppUrl}`);
+  console.log(`[arta-api] autoConfirm=${effectiveAutoConfirm()} seedDemo=${config.seedDemo} webApp=${config.webAppUrl}`);
+  console.log(`[arta-api] content file: ${config.contentFile}`);
   console.log(`[arta-api] bots ${bots} | webhookSecret=${config.webhookSecret ? 'on' : 'off'}`);
   const demoHost = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(config.publicUrl);
   if (!demoHost && (config.adminKey === '1234' || !config.webhookSecret)) {

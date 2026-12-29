@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Quote, Scissors, Star } from 'lucide-react';
-import { testimonials } from '../data/shop';
+import { useContent } from '../lib/content';
 import { getInitials, toPersianDigits } from '../lib/format';
 
 function revealDelay(ms: number): CSSProperties {
@@ -10,6 +10,7 @@ function revealDelay(ms: number): CSSProperties {
 const REVIEWS_LABEL = `${toPersianDigits(240)}+`;
 
 export default function Testimonials() {
+  const { testimonials, texts } = useContent();
   return (
     <section id="reviews" className="section testimonials" aria-labelledby="reviews-title">
       <div className="testimonials__bg" aria-hidden="true">
@@ -22,14 +23,11 @@ export default function Testimonials() {
       <div className="container">
         <div className="section-head testimonials__head">
           <div className="section-head__text reveal">
-            <p className="eyebrow">نظر مشتری‌ها</p>
+            <p className="eyebrow">{texts.reviewsEyebrow}</p>
             <h2 id="reviews-title" className="section-title">
-              حرف‌هایی که خیالمون رو راحت می‌کنه
+              {texts.reviewsTitle}
             </h2>
-            <p className="section-lead">
-              رضایت مشتری‌های ثابت آرتا بهترین نمونه‌کار ماست؛ چند تا از نظرهایی که برامون ثبت شده رو
-              بخون.
-            </p>
+            <p className="section-lead">{texts.reviewsLead}</p>
           </div>
 
           <aside className="testimonials__summary reveal" style={revealDelay(100)} aria-label="خلاصهٔ امتیاز مشتری‌ها">

@@ -23,6 +23,7 @@ const combo = catalog.services.find((service) => service.id === 'combo');
 
 const tempDir = mkdtempSync(path.join(os.tmpdir(), 'arta-smoke-'));
 const dataFile = path.join(tempDir, 'bookings.json');
+const contentFile = path.join(tempDir, 'content.json');
 
 let child = null;
 let childLog = '';
@@ -151,6 +152,7 @@ async function main() {
     PORT: String(PORT),
     HOST: '127.0.0.1',
     DATA_FILE: dataFile,
+    CONTENT_FILE: contentFile,
     ADMIN_KEY,
     AUTO_CONFIRM: 'true',
     PUBLIC_URL: 'https://example.test',
@@ -527,6 +529,87 @@ async function main() {
     assert.ok(Array.isArray(parsed.bookings));
     assert.ok(parsed.bookings.some((item) => item.code === bookingA.code && item.status === 'completed'));
     assert.ok(parsed.bookings.some((item) => item.code === bookingB.code && item.status === 'cancelled'));
+  });
+
+  await step('site content: public read, admin-only write, validation, live effect and reset', async () => {
+    const initial = await api('GET', '/api/content');
+    assert.equal(initial.status, 200, initial.text);
+    assert.equal(initial.json.content.shop.name, catalog.shop.name);
+    assert.equal(initial.json.content.services.length, catalog.services.length);
+    assert.ok(Array.isArray(initial.json.content.barbers));
+
+    const anonymous = await api('PUT', '/api/content', { body: { content: initial.json.content } });
+    assert.equal(anonymous.status, 401);
+    const anonymousReset = await api('DELETE', '/api/content');
+    assert.equal(anonymousReset.status, 401);
+
+    const badPrice = structuredClone(initial.json.content);
+    badPrice.services[0].price = -5;
+    const rejected = await api('PUT', '/api/content', { body: { content: badPrice }, headers: adminHeaders });
+    assert.equal(rejected.status, 400, rejected.text);
+    assert.equal(rejected.json.code, 'INVALID_CONTENT');
+    assert.match(rejected.json.message, /قیمت/);
+
+    const badHours = structuredClone(initial.json.content);
+    badHours.hours[0].open = '22:00';
+    badHours.hours[0].close = '10:00';
+    const rejectedHours = await api('PUT', '/api/content', { body: { content: badHours }, headers: adminHeaders });
+    assert.equal(rejectedHours.status, 400);
+    assert.match(rejectedHours.json.message, /ساعت شروع/);
+
+    const emptyBarbers = structuredClone(initial.json.content);
+    emptyBarbers.barbers = [];
+    const rejectedBarbers = await api('PUT', '/api/content', { body: { content: emptyBarbers }, headers: adminHeaders });
+    assert.equal(rejectedBarbers.status, 400);
+    assert.match(rejectedBarbers.json.message, /آرایشگر/);
+
+    const edited = structuredClone(initial.json.content);
+    edited.shop.name = 'آرایشگاه آرتای نو';
+    edited.services[0].price = 222000;
+    edited.booking.autoConfirm = false;
+    edited.faqs.push({ q: 'سوال آزمایشی', a: 'جواب آزمایشی' });
+    edited.testimonials.push({ id: 't-test', name: 'مشتری آزمایشی', tag: 'تست', service: 'کوتاهی', rating: 5, text: 'عالی بود' });
+
+    const saved = await api('PUT', '/api/content', { body: { content: edited }, headers: adminHeaders });
+    assert.equal(saved.status, 200, saved.text);
+    assert.equal(saved.json.content.shop.name, 'آرایشگاه آرتای نو');
+    assert.equal(saved.json.content.services[0].price, 222000);
+    assert.equal(saved.json.autoConfirm, false);
+    assert.ok(existsSync(contentFile), 'content file must be written');
+    const stored = JSON.parse(readFileSync(contentFile, 'utf8'));
+    assert.equal(stored.content.shop.name, 'آرایشگاه آرتای نو');
+    assert.equal(stored.content.faqs.length, initial.json.content.faqs.length + 1);
+
+    const publicAfter = await api('GET', '/api/content');
+    assert.equal(publicAfter.json.content.services[0].price, 222000);
+    assert.equal(publicAfter.json.content.testimonials.at(-1).name, 'مشتری آزمایشی');
+
+    const slot = await findSlot({
+      barberId: 'arman',
+      serviceId: 'combo',
+      minLeadMs: rules.minLeadMinutes * 60_000,
+    });
+    assert.ok(slot, 'expected a free slot for the auto-confirm check');
+    const pending = await api('POST', '/api/bookings', {
+      body: {
+        serviceId: 'combo',
+        barberId: 'arman',
+        date: slot.date,
+        time: slot.time,
+        customerName: 'کاربر تأیید دستی',
+        customerPhone: '09120000001',
+      },
+    });
+    assert.equal(pending.status, 201, pending.text);
+    assert.equal(pending.json.status, 'pending', 'autoConfirm=false must make new bookings pending immediately');
+
+    const reset = await api('DELETE', '/api/content', { headers: adminHeaders });
+    assert.equal(reset.status, 200, reset.text);
+    assert.equal(reset.json.content.shop.name, catalog.shop.name);
+    assert.equal(reset.json.autoConfirm, true);
+    assert.ok(!existsSync(contentFile), 'reset must delete the content file');
+    const publicReset = await api('GET', '/api/content');
+    assert.equal(publicReset.json.content.services[0].price, catalog.services[0].price);
   });
 }
 

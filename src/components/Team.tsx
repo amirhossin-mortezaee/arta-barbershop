@@ -1,6 +1,6 @@
 import type { CSSProperties, MouseEvent, SyntheticEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { barbers } from '../data/shop';
+import { resolveImage, useContent } from '../lib/content';
 import { toPersianDigits } from '../lib/format';
 import { getPlatform, openExternal } from '../lib/platform';
 
@@ -38,6 +38,7 @@ export interface TeamProps {
 }
 
 export default function Team({ onBook }: TeamProps) {
+  const { barbers, texts } = useContent();
   const isMiniApp = getPlatform().isMiniApp;
 
   const handleInstagram = (event: MouseEvent<HTMLAnchorElement>, url: string) => {
@@ -52,14 +53,11 @@ export default function Team({ onBook }: TeamProps) {
       <div className="container">
         <div className="section-head team__head reveal">
           <div className="section-head__text">
-            <p className="eyebrow">تیم ما</p>
+            <p className="eyebrow">{texts.teamEyebrow}</p>
             <h2 id="team-title" className="section-title">
-              دست‌هایی که تیپت رو می‌سازن
+              {texts.teamTitle}
             </h2>
-            <p className="section-lead">
-              سه استایلیست، سه سلیقهٔ متفاوت و یک تعهد مشترک: این که از صندلی آرتا با بهترین حالت
-              بیرون بیای. آرایشگرت رو خودت انتخاب کن.
-            </p>
+            <p className="section-lead">{texts.teamLead}</p>
           </div>
           <span className="chip chip--brass team__head-chip">
             <span className="team__head-dot" aria-hidden="true" />
@@ -81,7 +79,7 @@ export default function Team({ onBook }: TeamProps) {
                   <div className="team__media">
                     <img
                       className="team__img"
-                      src={barber.avatar}
+                      src={resolveImage(barber.avatar)}
                       alt={`پرترهٔ ${barber.name}، ${barber.role}`}
                       width={600}
                       height={750}

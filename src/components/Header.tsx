@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { CalendarDays, Menu, Phone, X } from 'lucide-react';
-import { navLinks, shop } from '../data/shop';
+import { navLinks } from '../data/shop';
+import { useContent } from '../lib/content';
 import { toPersianDigits } from '../lib/format';
 import { getPlatform } from '../lib/platform';
 
@@ -11,6 +12,7 @@ export interface ArtaLogoProps {
 
 /** Brand lockup: inline scissors monogram + Persian wordmark + tiny Latin label. */
 export function ArtaLogo({ compact = false }: ArtaLogoProps) {
+  const { shop } = useContent();
   return (
     <span className={`arta-logo${compact ? ' arta-logo--compact' : ''}`}>
       <span className="arta-logo__mark" aria-hidden="true">
@@ -42,6 +44,7 @@ export interface HeaderProps {
 }
 
 export default function Header({ onBook, onMyBookings }: HeaderProps) {
+  const { shop } = useContent();
   const platform = useMemo(() => getPlatform(), []);
   const isMiniApp = platform.isMiniApp;
   const [scrolled, setScrolled] = useState(false);

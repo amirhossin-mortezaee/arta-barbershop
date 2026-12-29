@@ -16,6 +16,7 @@ import MyBookingsModal from './components/MyBookingsModal';
 import AdminPanel from './components/AdminPanel';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { warmupDataMode } from './lib/api';
+import { initContent } from './lib/content';
 import { getPlatform } from './lib/platform';
 import type { Booking, BookingPreset, ToastFn, ToastMessage } from './types';
 
@@ -37,6 +38,7 @@ export default function App() {
   useScrollReveal();
 
   useEffect(() => {
+    void initContent();
     void warmupDataMode();
   }, []);
 

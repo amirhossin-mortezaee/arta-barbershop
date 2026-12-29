@@ -3,6 +3,7 @@ import '@fontsource/bebas-neue';
 import './styles/base.css';
 import './styles/sections.css';
 import './styles/booking.css';
+import './styles/admin-content.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';

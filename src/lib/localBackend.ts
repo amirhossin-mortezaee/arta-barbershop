@@ -10,7 +10,7 @@ import type {
   CreateBookingInput,
   Service,
 } from '../types';
-import { bookingRules, getBarber, getService, openingHours, services, barbers } from '../data/shop';
+import { contentBarber, contentHours, contentService, getContent } from './content';
 import {
   addMinutesToTime,
   diffInDays,
@@ -80,7 +80,7 @@ function randomCode(existing: Booking[]): string {
 
 function nextWorkingDate(barber: Barber, startOffset: number): string | null {
   const today = getTehranNow().date;
-  for (let offset = Math.max(0, startOffset); offset < bookingRules.windowDays; offset += 1) {
+  for (let offset = Math.max(0, startOffset); offset < getContent().booking.windowDays; offset += 1) {
     const date = dateFromToday(today, offset);
     if (barber.workDays.includes(getDayOfWeek(date))) return date;
   }
@@ -101,15 +101,15 @@ function makeSeed(
   customerPhone: string,
   note = '',
 ): Booking | null {
-  const service = getService(serviceId);
-  const barber = getBarber(barberId);
+  const service = contentService(serviceId);
+  const barber = contentBarber(barberId);
   if (!service || !barber) return null;
   const date = nextWorkingDate(barber, offset);
   if (!date) return null;
   const today = getTehranNow().date;
   // Do not seed a slot that would already be in the past (or inside the lead-time window).
-  if (tehranDateTimeToEpochMs(date, time) < Date.now() + bookingRules.minLeadMinutes * 60_000) return null;
-  const hours = openingHours.find((item) => item.day === getDayOfWeek(date));
+  if (tehranDateTimeToEpochMs(date, time) < Date.now() + getContent().booking.minLeadMinutes * 60_000) return null;
+  const hours = contentHours(getDayOfWeek(date));
   if (!hours) return null;
   if (minutesFromTime(time) + service.duration > minutesFromTime(hours.close)) return null;
   const start = minutesFromTime(time);
@@ -165,8 +165,8 @@ function findBooking(db: LocalDb, code: string): Booking {
 }
 
 function buildAvailability(date: string, barberId: string, serviceId: string, db: LocalDb): AvailabilityResponse {
-  const service = getService(serviceId);
-  const barber = getBarber(barberId);
+  const service = contentService(serviceId);
+  const barber = contentBarber(barberId);
   if (!service) throw new ApiError('خدمت انتخاب‌شده معتبر نیست.', 400, 'INVALID_SERVICE');
   if (!barber) throw new ApiError('آرایشگر انتخاب‌شده معتبر نیست.', 400, 'INVALID_BARBER');
   if (!isValidDateString(date)) throw new ApiError('تاریخ انتخاب‌شده معتبر نیست.', 400, 'INVALID_DATE');
@@ -174,12 +174,12 @@ function buildAvailability(date: string, barberId: string, serviceId: string, db
   const today = getTehranNow().date;
   const dayOffset = diffInDays(today, date);
   if (dayOffset < 0) throw new ApiError('تاریخ انتخاب‌شده گذشته است.', 400, 'DATE_IN_PAST');
-  if (dayOffset >= bookingRules.windowDays) {
-    throw new ApiError(`رزرو آنلاین فقط تا ${toEnglishDigits(String(bookingRules.windowDays))} روز آینده امکان‌پذیره.`, 400, 'DATE_TOO_FAR');
+  if (dayOffset >= getContent().booking.windowDays) {
+    throw new ApiError(`رزرو آنلاین فقط تا ${toEnglishDigits(String(getContent().booking.windowDays))} روز آینده امکان‌پذیره.`, 400, 'DATE_TOO_FAR');
   }
 
   const dayOfWeek = getDayOfWeek(date);
-  const hours = openingHours.find((item) => item.day === dayOfWeek);
+  const hours = contentHours(dayOfWeek);
   if (!hours) {
     return { date, barberId, serviceId, isWorkingDay: false, slots: [], message: 'این روز آرایشگاه تعطیله؛ لطفاً روز دیگه‌ای رو انتخاب کن.' };
   }
@@ -196,8 +196,8 @@ function buildAvailability(date: string, barberId: string, serviceId: string, db
 
   const openMinutes = minutesFromTime(hours.open);
   const closeMinutes = minutesFromTime(hours.close);
-  const step = bookingRules.slotStepMinutes;
-  const minStartEpoch = Date.now() + bookingRules.minLeadMinutes * 60_000;
+  const step = getContent().booking.slotStepMinutes;
+  const minStartEpoch = Date.now() + getContent().booking.minLeadMinutes * 60_000;
   const dayBookings = db.bookings.filter(
     (booking) => booking.barberId === barberId && booking.date === date && booking.status !== 'cancelled',
   );
@@ -245,8 +245,8 @@ function validateBookingInput(input: CreateBookingInput): { name: string; phone:
 }
 
 export function createBookingLocal(input: CreateBookingInput): Booking {
-  const service = getService(input.serviceId);
-  const barber = getBarber(input.barberId);
+  const service = contentService(input.serviceId);
+  const barber = contentBarber(input.barberId);
   if (!service) throw new ApiError('خدمت انتخاب‌شده معتبر نیست.', 400, 'INVALID_SERVICE');
   if (!barber) throw new ApiError('آرایشگر انتخاب‌شده معتبر نیست.', 400, 'INVALID_BARBER');
   const { name, phone, note } = validateBookingInput(input);
@@ -272,7 +272,7 @@ export function createBookingLocal(input: CreateBookingInput): Booking {
     customerName: name,
     customerPhone: phone,
     note,
-    status: bookingRules.autoConfirm ? 'confirmed' : 'pending',
+    status: getContent().booking.autoConfirm ? 'confirmed' : 'pending',
     platform: input.platform ?? 'web',
     createdAt: new Date().toISOString(),
   };
@@ -301,7 +301,7 @@ export function cancelBookingLocal(code: string): Booking {
   const booking = findBooking(db, code);
   if (booking.status === 'cancelled') throw new ApiError('این نوبت قبلاً لغو شده است.', 409, 'ALREADY_CANCELLED');
   if (booking.status === 'completed') throw new ApiError('این نوبت انجام شده و قابل لغو نیست.', 409, 'ALREADY_COMPLETED');
-  const deadline = bookingRules.cancelDeadlineMinutes * 60_000;
+  const deadline = getContent().booking.cancelDeadlineMinutes * 60_000;
   if (tehranDateTimeToEpochMs(booking.date, booking.time) - Date.now() < deadline) {
     throw new ApiError('لغو نوبت فقط تا ۲ ساعت قبل از زمان نوبت امکان‌پذیره.', 409, 'TOO_LATE_TO_CANCEL');
   }
@@ -375,4 +375,3 @@ export function resetLocalDemoData(): void {
 }
 
 // Keep the imports used for typing/docs only intentionally referenced.
-export const localDemoCatalog = { services: services as Service[], barbers: barbers as Barber[] };
