@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>صفحه پیدا نشد | آرایشگاه آرتا</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0d0c0a;
+        color: #f5f0e6;
+        font-family: 'Vazirmatn', Tahoma, sans-serif;
+      }
+      .wrap {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+      }
+      .card {
+        max-width: 420px;
+        padding: 28px 24px;
+        border: 1px solid rgba(214, 163, 92, 0.35);
+        border-radius: 22px;
+        background: rgba(214, 163, 92, 0.06);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+      p {
+        margin: 0 0 18px;
+        color: rgba(245, 240, 230, 0.7);
+        font-size: 0.9rem;
+        line-height: 1.9;
+      }
+      a {
+        display: inline-block;
+        padding: 11px 22px;
+        border-radius: 999px;
+        background: #d6a35c;
+        color: #17120c;
+        font-weight: 700;
+        text-decoration: none;
+      }
+    </style>
+    <script>
+      // GitHub Pages has no SPA fallback: send /<repo>/admin to the admin entry
+      // that the React app understands (?admin), and leave everything else here.
+      (function () {
+        var path = location.pathname.replace(/\/+$/, '');
+        if (/\/admin$/.test(path)) {
+          // Works for both project sites (/repo/admin) and a domain root (/admin).
+          var base = path.slice(0, path.lastIndexOf('/') + 1);
+          location.replace(base + '?admin' + location.hash);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>این صفحه پیدا نشد</h1>
+        <p>ممکن است آدرس اشتباه باشد یا صفحه جابه‌جا شده باشد. می‌توانید به صفحهٔ اصلی آرایشگاه آرتا برگردید و از آنجا نوبت بگیرید.</p>
+        <a id="home-link" href="/">بازگشت به صفحهٔ اصلی</a>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var segments = location.pathname.split('/');
+        document.getElementById('home-link').href = '/' + (segments[1] ? segments[1] + '/' : '');
+      })();
+    </script>
+  </body>
+</html>

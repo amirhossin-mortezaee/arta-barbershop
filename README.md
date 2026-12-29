@@ -8,6 +8,8 @@
 
 نسخهٔ آنلاین (GitHub Pages، حالت نمایشی مرورگر): <https://amirhossin-mortezaee.github.io/arta-barbershop/>
 
+پنل مدیریت نسخهٔ آنلاین: <https://amirhossin-mortezaee.github.io/arta-barbershop/?admin> (رمز پیش‌فرض `1234`). آدرس `/admin` روی GitHub Pages به‌کمک `public/404.html` به همین صفحه هدایت می‌شود.
+
 در این نسخه رزرو، «نوبت‌های من» و پنل مدیریت (`/admin` با رمز `1234`) در `localStorage` همان مرورگر کار می‌کنند و داده بین بازدیدکننده‌ها مشترک نیست؛ ربات‌های بله/تلگرام و پنل مدیریت سروری فقط با اجرای سرور (بخش استقرار) فعال می‌شوند.
 
 ---
